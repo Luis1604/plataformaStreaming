@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notflix - Inicio{% endblock title %}
+
+{% block content %}
+    {% include 'partials/navbar.html' %}
+
+    <main style="background: #141414; min-height: 100vh;">
+        <!-- Hero/Showcase Section -->
+        <section class="showcase-section" style="background-image: url('{% static 'movie3.jpg' %}');">
+            <div class="showcase-overlay"></div>
+            <div class="showcase-content fade-in">
+                {% if show_case %}
+                <h1 class="showcase-title">{{ show_case.title }}</h1>
+                <p class="showcase-description">
+                    {{ show_case.description|slice:":300" }}{% if show_case.description|length > 300 %}...{% endif %}
+                </p>
+                <div class="showcase-buttons">
+                    <a href="{% url 'core:play' movie_id=show_case.uuid %}" class="btn-play">
+                        <ion-icon name="play"></ion-icon>
+                        <span>Reproducir</span>
+                    </a>
+                    <a href="{% url 'core:show_det' movie_id=show_case.uuid %}" class="btn-info">
+                        <ion-icon name="information-circle-outline"></ion-icon>
+                        <span>Más información</span>
+                    </a>
+                </div>
+                {% else %}
+                <h1 class="showcase-title" style="font-size: 32px;">No hay películas disponibles</h1>
+                <p class="showcase-description">Pronto agregaremos contenido para ti.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Movies Grid Section -->
+        <section class="movies-section">
+            <div class="movies-container">
+                <h2 class="section-title">Películas Disponibles</h2>
+                <div class="movies-grid">
+                    {% for movie in movies %}
+                    <a href="{% url 'core:show_det' movie_id=movie.uuid %}" class="movie-card">
+                        {% if movie.flyer and movie.flyer.name %}
+                        <img src="{{ movie.flyer.url }}" alt="{{ movie.title }}">
+                        {% else %}
+                        <div class="movie-placeholder">
+                            <ion-icon name="film-outline"></ion-icon>
+                            <span>{{ movie.title }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="movie-overlay">
+                            <span class="movie-title">{{ movie.title }}</span>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="empty-state">
+                        <ion-icon name="videocam-off-outline"></ion-icon>
+                        <p>No hay películas disponibles en esta categoría.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        /* Showcase Section */
+        .showcase-section {
+            min-height: 85vh;
+            display: flex;
+            align-items: flex-end;
+            background-size: cover;
+            background-position: center top;
+            position: relative;
+            padding: 100px 24px 60px;
+        }
+
+        .showcase-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.8) 30%, transparent 60%);
+        }
+
+        .showcase-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+
+        .showcase-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            line-height: 1.1;
+        }
+
+        .showcase-description {
+            font-size: 15px;
+            color: #e5e5e5;
+            line-height: 1.5;
+            margin: 0 0 24px 0;
+        }
+
+        @media (min-width: 768px) {
+            .showcase-section {
+                padding: 120px 48px 80px;
+            }
+            .showcase-title {
+                font-size: 52px;
+            }
+            .showcase-description {
+                font-size: 17px;
+            }
+        }
+
+        .showcase-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-play, .btn-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-play {
+            background: #fff;
+            color: #000;
+        }
+
+        .btn-play:hover {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-info {
+            background: rgba(109, 109, 110, 0.7);
+            color: #fff;
+        }
+
+        .btn-info:hover {
+            background: rgba(109, 109, 110, 0.5);
+        }
+
+        .btn-play ion-icon, .btn-info ion-icon {
+            font-size: 22px;
+        }
+
+        /* Movies Section */
+        .movies-section {
+            padding: 40px 24px 60px;
+        }
+
+        .movies-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: #e5e5e5;
+        }
+
+        @media (min-width: 768px) {
+            .movies-section {
+                padding: 40px 48px 80px;
+            }
+            .section-title {
+                font-size: 24px;
+            }
+        }
+
+        /* Movies Grid */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        .movie-card {
+            position: relative;
+            aspect-ratio: 2/3;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #2a2a2a;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #333 0%, #1a1a1a 100%);
+            color: #666;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .movie-placeholder ion-icon {
+            font-size: 36px;
+        }
+
+        .movie-placeholder span {
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 12px 12px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .movie-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state ion-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+            margin: 0;
+        }
+    </style>
+{% endblock content %}

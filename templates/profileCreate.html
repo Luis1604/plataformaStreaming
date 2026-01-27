@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crear Perfil - Notflix{% endblock title %}
+
+{% block content %}
+    {% include 'partials/navbar.html' %}
+
+    <div class="hero-bg" style="background-image: url('{% static 'background_notflix.jpg' %}');">
+        <div class="hero-overlay"></div>
+
+        <div class="form-container fade-in" style="position: relative; z-index: 1; max-width: 450px;">
+            <div class="form-box">
+                {% if request.user.profiles.all|length >= 5 %}
+                <!-- Límite alcanzado -->
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: rgba(229, 9, 20, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <ion-icon name="alert-circle" style="font-size: 32px; color: #e50914;"></ion-icon>
+                    </div>
+                    <h2 style="font-size: 22px; font-weight: 600; margin: 0 0 12px 0;">Límite alcanzado</h2>
+                    <p style="color: #737373; font-size: 14px; margin: 0 0 24px 0;">
+                        Has alcanzado el máximo de 5 perfiles.
+                    </p>
+                    <a href="{% url 'core:profile_list' %}" style="display: inline-block; padding: 12px 24px; background: #333; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                        Volver a perfiles
+                    </a>
+                </div>
+                {% else %}
+                <!-- Formulario -->
+                <h1 style="font-size: 24px; font-weight: 600; margin: 0 0 8px 0; text-align: center;">
+                    Crear perfil
+                </h1>
+                <p style="color: #737373; font-size: 14px; text-align: center; margin: 0 0 24px 0;">
+                    {{ request.user.profiles.all|length }} de 5 perfiles
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div style="background: rgba(229, 9, 20, 0.1); border: 1px solid #e50914; border-radius: 4px; padding: 12px; margin-bottom: 16px;">
+                        <p style="color: #e50914; font-size: 14px; margin: 0;">{{ form.errors }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; color: #b3b3b3; font-size: 14px; margin-bottom: 8px;">
+                            Nombre del perfil
+                        </label>
+                        <input
+                            type="text"
+                            name="name"
+                            id="id_name"
+                            class="input-field"
+                            placeholder="Ej: Juan, María..."
+                            maxlength="20"
+                            required
+                        >
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; color: #b3b3b3; font-size: 14px; margin-bottom: 12px;">
+                            Tipo de perfil
+                        </label>
+                        <div class="profile-type-grid">
+                            <label class="profile-type-label">
+                                <input type="radio" name="age_limit" value="All" checked>
+                                <div class="profile-type-option">
+                                    <div class="profile-type-icon adult">
+                                        <ion-icon name="person-outline"></ion-icon>
+                                    </div>
+                                    <span class="profile-type-name">Adulto</span>
+                                    <span class="profile-type-desc">Contenido completo</span>
+                                </div>
+                            </label>
+                            <label class="profile-type-label">
+                                <input type="radio" name="age_limit" value="Kids">
+                                <div class="profile-type-option">
+                                    <div class="profile-type-icon kids">
+                                        <ion-icon name="star-outline"></ion-icon>
+                                    </div>
+                                    <span class="profile-type-name">Niños</span>
+                                    <span class="profile-type-desc">Contenido infantil</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <a href="{% url 'core:profile_list' %}" style="flex: 1; display: block; padding: 14px; background: #333; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px; text-align: center;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn-red" style="flex: 1;">
+                            Crear
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .profile-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .profile-type-label {
+            cursor: pointer;
+        }
+
+        .profile-type-label input[type="radio"] {
+            display: none;
+        }
+
+        .profile-type-option {
+            background: #252525;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .profile-type-option:hover {
+            background: #2a2a2a;
+            border-color: #444;
+        }
+
+        .profile-type-label input[type="radio"]:checked + .profile-type-option {
+            border-color: #e50914;
+            background: #1a1a1a;
+        }
+
+        .profile-type-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .profile-type-icon.adult {
+            background: rgba(91, 155, 213, 0.15);
+        }
+
+        .profile-type-icon.kids {
+            background: rgba(245, 197, 24, 0.15);
+        }
+
+        .profile-type-icon ion-icon {
+            font-size: 28px;
+        }
+
+        .profile-type-icon.adult ion-icon {
+            color: #5b9bd5;
+        }
+
+        .profile-type-icon.kids ion-icon {
+            color: #f5c518;
+        }
+
+        .profile-type-name {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .profile-type-desc {
+            display: block;
+            font-size: 12px;
+            color: #737373;
+        }
+
+        .profile-type-label input[type="radio"]:checked + .profile-type-option .profile-type-name {
+            color: #e50914;
+        }
+    </style>
+{% endblock content %}

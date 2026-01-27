@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Notflix{% endblock title %}</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="shortcut icon" href="{% static 'iconoVideo.png' %}" />
+    <script src="https://unpkg.com/ionicons@5.4.0/dist/ionicons.js"></script>
+    {% block others %}{% endblock others %}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Contenedor de formularios - ancho fijo */
+        .form-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .form-box {
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 8px;
+            padding: 40px 32px;
+        }
+
+        @media (max-width: 480px) {
+            .form-box {
+                padding: 32px 24px;
+            }
+        }
+
+        /* Inputs */
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            background: #333;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #e50914;
+            background: #454545;
+        }
+
+        .input-field::placeholder {
+            color: #8c8c8c;
+        }
+
+        /* Botón primario */
+        .btn-red {
+            width: 100%;
+            padding: 14px;
+            background: #e50914;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-red:hover {
+            background: #f40612;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .navbar.scrolled {
+            background: rgba(20, 20, 20, 0.95);
+        }
+
+        .navbar-logo {
+            height: 32px;
+        }
+
+        @media (min-width: 768px) {
+            .navbar {
+                padding: 20px 48px;
+            }
+            .navbar-logo {
+                height: 40px;
+            }
+        }
+
+        /* Hero con fondo */
+        .hero-bg {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            padding: 100px 24px 60px;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Animación simple */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body style="background: #141414; color: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0;">
+
+    {% block content %}{% endblock content %}
+
+    <script>
+        // Navbar scroll
+        const navbar = document.querySelector('.navbar');
+        if (navbar) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

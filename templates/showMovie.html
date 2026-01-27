@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Reproduciendo - Notflix{% endblock title %}
+
+{% block content %}
+    {% include 'partials/navbar.html' %}
+
+    <main class="player-page">
+        {{ movie|json_script:"movie_data" }}
+
+        <div class="video-container">
+            <video controls class="video-player" preload="auto"></video>
+        </div>
+    </main>
+
+    <style>
+        .player-page {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .video-player {
+            width: 100%;
+            height: 100vh;
+            max-height: calc(100vh - 80px);
+            background: #000;
+        }
+
+        @media (min-width: 768px) {
+            .video-player {
+                max-height: 80vh;
+                border-radius: 4px;
+            }
+        }
+
+        /* Custom video controls styling */
+        video::-webkit-media-controls-panel {
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+        }
+    </style>
+
+    <script>
+        const videoEl = document.querySelector('video');
+        const movie_data = JSON.parse(document.getElementById('movie_data').textContent);
+
+        const url = new URL(location.href);
+        const video_param = parseInt(url.searchParams.get("epi")) || 0;
+
+        if (movie_data && movie_data[video_param]) {
+            videoEl.setAttribute('src', movie_data[video_param].file);
+        }
+    </script>
+{% endblock content %}

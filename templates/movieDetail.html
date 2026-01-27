@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ movie.title }} - Notflix{% endblock title %}
+
+{% block content %}
+    {% include 'partials/navbar.html' %}
+
+    <main style="background: #141414; min-height: 100vh;">
+        <!-- Hero Section with Movie Background -->
+        <section class="detail-hero" style="background-image: url('{% if movie.flyer and movie.flyer.name %}{{ movie.flyer.url }}{% else %}{% static 'movie3.jpg' %}{% endif %}');">
+            <div class="detail-overlay"></div>
+            <div class="detail-content fade-in">
+                <h1 class="detail-title">{{ movie.title }}</h1>
+                <p class="detail-excerpt">
+                    {{ movie.description|slice:":150" }}{% if movie.description|length > 150 %}...{% endif %}
+                </p>
+                <div class="detail-buttons">
+                    <a href="{% url 'core:play' movie_id=movie.uuid %}" class="btn-play">
+                        <ion-icon name="play"></ion-icon>
+                        <span>Reproducir</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Details Section -->
+        <section class="info-section">
+            <div class="info-container">
+                {% if movie.type == 'seasonal' %}
+                <!-- Episodes List -->
+                <div class="episodes-block">
+                    <h2 class="info-title">Episodios</h2>
+                    <div class="episodes-list">
+                        {% for episode in movie.videos.all %}
+                        <a href="{% url 'core:play' movie_id=movie.uuid %}?epi={{ forloop.counter0 }}" class="episode-item">
+                            <div class="episode-number">{{ forloop.counter }}</div>
+                            <div class="episode-info">
+                                <span class="episode-title">{{ episode.title }}</span>
+                            </div>
+                            <ion-icon name="play-circle-outline" class="episode-play"></ion-icon>
+                        </a>
+                        {% empty %}
+                        <p class="no-episodes">No hay episodios disponibles.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                <div class="description-block">
+                    <h2 class="info-title">Descripción</h2>
+                    <p class="description-text">
+                        {% if movie.description %}
+                        {{ movie.description }}
+                        {% else %}
+                        No hay descripción disponible.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        /* Detail Hero */
+        .detail-hero {
+            min-height: 70vh;
+            display: flex;
+            align-items: flex-end;
+            background-size: cover;
+            background-position: center top;
+            position: relative;
+            padding: 100px 24px 60px;
+        }
+
+        .detail-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.7) 40%, transparent 70%);
+        }
+
+        .detail-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+
+        .detail-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+            line-height: 1.1;
+        }
+
+        .detail-excerpt {
+            font-size: 15px;
+            color: #e5e5e5;
+            line-height: 1.5;
+            margin: 0 0 24px 0;
+        }
+
+        @media (min-width: 768px) {
+            .detail-hero {
+                padding: 120px 48px 80px;
+            }
+            .detail-title {
+                font-size: 52px;
+            }
+            .detail-excerpt {
+                font-size: 17px;
+            }
+        }
+
+        .detail-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            background: #fff;
+            color: #000;
+            transition: all 0.2s;
+        }
+
+        .btn-play:hover {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .btn-play ion-icon {
+            font-size: 24px;
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 40px 24px 80px;
+        }
+
+        .info-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .info-section {
+                padding: 40px 48px 100px;
+            }
+        }
+
+        .info-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: #e5e5e5;
+        }
+
+        @media (min-width: 768px) {
+            .info-title {
+                font-size: 26px;
+            }
+        }
+
+        /* Episodes Block */
+        .episodes-block {
+            margin-bottom: 48px;
+        }
+
+        .episodes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .episode-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: #1f1f1f;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #fff;
+            transition: background 0.2s;
+        }
+
+        .episode-item:hover {
+            background: #2a2a2a;
+        }
+
+        .episode-number {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #333;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .episode-info {
+            flex: 1;
+        }
+
+        .episode-title {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .episode-play {
+            font-size: 28px;
+            color: #737373;
+            transition: color 0.2s;
+        }
+
+        .episode-item:hover .episode-play {
+            color: #fff;
+        }
+
+        .no-episodes {
+            color: #666;
+            font-size: 15px;
+            margin: 0;
+            padding: 20px 0;
+        }
+
+        /* Description Block */
+        .description-block {
+            margin-bottom: 40px;
+        }
+
+        .description-text {
+            font-size: 16px;
+            color: #b3b3b3;
+            line-height: 1.7;
+            margin: 0;
+        }
+    </style>
+{% endblock content %}

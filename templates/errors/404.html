@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}404 - Página no encontrada{% endblock title %}
+
+{% block content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #141414; padding: 24px;">
+    <div style="text-align: center; max-width: 500px;">
+        <div style="margin-bottom: 24px;">
+            <ion-icon name="alert-circle-outline" style="font-size: 80px; color: #e50914;"></ion-icon>
+        </div>
+        <h1 style="font-size: 72px; font-weight: 700; color: #e50914; margin: 0;">404</h1>
+        <h2 style="font-size: 28px; font-weight: 600; color: #fff; margin: 16px 0;">Página no encontrada</h2>
+        <p style="color: #737373; font-size: 16px; margin: 0 0 32px 0;">
+            Lo sentimos, la página que buscas no existe o fue movida.
+        </p>
+        <a href="/" style="display: inline-flex; align-items: center; gap: 8px; background: #e50914; color: #fff; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600; transition: background 0.2s;">
+            <ion-icon name="home-outline" style="font-size: 20px;"></ion-icon>
+            Volver al inicio
+        </a>
+    </div>
+</div>
+{% endblock %}
