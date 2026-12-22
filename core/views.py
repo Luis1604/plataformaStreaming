@@ -40,7 +40,9 @@ class ProfileCreate(View):
 
         form = ProfileForm()
         return render(request, 'profileCreate.html', {
-            'form': form
+            'form': form,
+            'max_profiles': max_profiles,
+            'profile_count': request.user.profiles.count(),
         })
 
     def post(self, request, *args, **kwargs):
@@ -53,67 +55,95 @@ class ProfileCreate(View):
         form = ProfileForm(request.POST or None)
 
         if form.is_valid():
-            profile = Profile.objects.create(**form.cleaned_data)
-            if profile:
-                request.user.profiles.add(profile)
-                messages.success(request, f'Perfil "{profile.name}" creado exitosamente.')
-                return redirect(f'/watch/{profile.uuid}')
+            profile = form.save(commit=False)
+            profile.user = request.user
+            profile.save()
+            messages.success(request, f'Perfil "{profile.name}" creado exitosamente.')
+            return redirect('core:watch', profile_id=profile.uuid)
 
         return render(request, 'profileCreate.html', {
-            'form': form
+            'form': form,
+            'max_profiles': max_profiles,
+            'profile_count': request.user.profiles.count(),
         })
+
+
+ACTIVE_PROFILE_SESSION_KEY = 'active_profile_uuid'
+
+
+def get_active_profile(request):
+    """Perfil elegido en /watch/ y guardado en sesión, solo si es del usuario."""
+    profile_uuid = request.session.get(ACTIVE_PROFILE_SESSION_KEY)
+    if not profile_uuid:
+        return None
+    return request.user.profiles.filter(uuid=profile_uuid).first()
+
+
+def get_movie_for_active_profile(request, movie_id):
+    """Devuelve (película, None) o (None, redirect) si no está permitida."""
+    profile = get_active_profile(request)
+    if profile is None:
+        messages.error(request, 'Selecciona un perfil para continuar.')
+        return None, redirect('core:profile_list')
+
+    movie = Movie.objects.for_profile(profile).filter(uuid=movie_id).first()
+    if movie is None:
+        messages.error(request, 'La película no existe o no está disponible para este perfil.')
+        return None, redirect('core:watch', profile_id=profile.uuid)
+
+    return movie, None
 
 
 @method_decorator(login_required, name='dispatch')
 class Watch(View):
     def get(self, request, profile_id, *args, **kwargs):
-        try:
-            profile = Profile.objects.get(uuid=profile_id)
-
-            if profile not in request.user.profiles.all():
+        profile = request.user.profiles.filter(uuid=profile_id).first()
+        if profile is None:
+            if Profile.objects.filter(uuid=profile_id).exists():
                 messages.error(request, 'No tienes acceso a este perfil.')
-                return redirect(to='core:profile_list')
-
-            movies = Movie.objects.filter(age_limit=profile.age_limit)
-            showcase = movies.first()
-
-            return render(request, 'movieList.html', {
-                'movies': movies,
-                'show_case': showcase,
-                'profile': profile
-            })
-        except Profile.DoesNotExist:
-            messages.error(request, 'El perfil no existe.')
+            else:
+                messages.error(request, 'El perfil no existe.')
             return redirect(to='core:profile_list')
+
+        request.session[ACTIVE_PROFILE_SESSION_KEY] = str(profile.uuid)
+
+        movies = Movie.objects.for_profile(profile)
+        showcase = movies.first()
+
+        return render(request, 'movieList.html', {
+            'movies': movies,
+            'show_case': showcase,
+            'profile': profile
+        })
 
 
 @method_decorator(login_required, name='dispatch')
 class ShowMovieDetail(View):
     def get(self, request, movie_id, *args, **kwargs):
-        try:
-            movie = Movie.objects.get(uuid=movie_id)
-            return render(request, 'movieDetail.html', {
-                'movie': movie
-            })
-        except Movie.DoesNotExist:
-            messages.error(request, 'La película no existe.')
-            return redirect('core:profile_list')
+        movie, error_response = get_movie_for_active_profile(request, movie_id)
+        if error_response:
+            return error_response
+
+        return render(request, 'movieDetail.html', {
+            'movie': movie,
+            'episodes': movie.episodes(),
+        })
 
 
 @method_decorator(login_required, name='dispatch')
 class ShowMovie(View):
     def get(self, request, movie_id, *args, **kwargs):
-        try:
-            movie = Movie.objects.get(uuid=movie_id)
-            videos = movie.videos.values()
+        movie, error_response = get_movie_for_active_profile(request, movie_id)
+        if error_response:
+            return error_response
 
-            return render(request, 'showMovie.html', {
-                'movie': list(videos),
-                'movie_title': movie.title
-            })
-        except Movie.DoesNotExist:
-            messages.error(request, 'La película no existe.')
-            return redirect('core:profile_list')
+        # Mismo orden que la lista de episodios del detalle (?epi=<índice>)
+        videos = movie.episodes().values('title', 'file')
+
+        return render(request, 'showMovie.html', {
+            'movie': list(videos),
+            'movie_title': movie.title
+        })
 
 
 def custom_404(request, exception):

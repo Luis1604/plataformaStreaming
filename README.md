@@ -1,4 +1,30 @@
-# Notflix - Plataforma de Streaming
+<div align="center">
+
+<img src="static/notflix.png" alt="Notflix" width="300">
+
+Plataforma de streaming de video educativa hecha con Django.<br>
+<a href="https://github.com/Luis1604/plataformaStreaming">github.com/Luis1604/plataformaStreaming</a>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Django-5.2_LTS-092E20?logo=django&logoColor=white" alt="Django 5.2 LTS">
+  <img src="https://img.shields.io/badge/django--allauth-65-2E7D32" alt="django-allauth 65">
+  <img src="https://img.shields.io/badge/Jazzmin-4-DC3545" alt="Jazzmin 4">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-2-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 2">
+  <img src="https://img.shields.io/badge/HTML5-Templates-E34F26?logo=html5&logoColor=white" alt="HTML5 Templates">
+</p>
+<p>
+  <img src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white" alt="SQLite 3">
+  <img src="https://img.shields.io/badge/PostgreSQL-prod-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL prod">
+  <img src="https://img.shields.io/badge/Cloudinary-media-3448C5?logo=cloudinary&logoColor=white" alt="Cloudinary media">
+  <img src="https://img.shields.io/badge/Gunicorn-27-499848?logo=gunicorn&logoColor=white" alt="Gunicorn 27">
+  <img src="https://img.shields.io/badge/WhiteNoise-6-555555" alt="WhiteNoise 6">
+  <img src="https://img.shields.io/badge/Render-deploy-46E3B7?logo=render&logoColor=white" alt="Render deploy">
+</p>
+
+</div>
+
+---
 
 Plataforma de streaming de video desarrollada con Django. Proyecto ideal para estudiantes universitarios que desean aprender desarrollo web full-stack con Python.
 
@@ -10,7 +36,7 @@ Este proyecto está diseñado como recurso de aprendizaje para:
 - **Bases de Datos**: SQLite (desarrollo), PostgreSQL (producción)
 - **Almacenamiento en la Nube**: Integración con Cloudinary
 - **Frontend**: Django Templates, Tailwind CSS
-- **Despliegue**: Configuración para Render/Heroku
+- **Despliegue**: Configuración para Render
 - **Buenas Prácticas**: Variables de entorno, testing, Git
 
 ## Características
@@ -21,23 +47,26 @@ Este proyecto está diseñado como recurso de aprendizaje para:
 - Reproductor de video integrado
 - Panel de administración para gestión de contenido
 - Almacenamiento de medios en Cloudinary
-- Tests automatizados (23 tests)
+- Tests automatizados (35 tests)
 
 ## Tecnologías
 
 | Componente | Tecnología |
 |------------|------------|
-| Backend | Django 4.2 |
-| Base de datos (dev) | SQLite |
-| Base de datos (prod) | PostgreSQL |
+| Lenguaje | <img src="https://cdn.simpleicons.org/python" width="16"> Python 3.10+ |
+| Backend | <img src="https://cdn.simpleicons.org/django/092E20" width="16"> Django 5.2 LTS |
+| Base de datos (dev) | <img src="https://cdn.simpleicons.org/sqlite" width="16"> SQLite |
+| Base de datos (prod) | <img src="https://cdn.simpleicons.org/postgresql" width="16"> PostgreSQL |
 | Autenticación | django-allauth |
-| Almacenamiento de medios | Cloudinary |
-| Frontend | Django Templates + Tailwind CSS |
-| Servidor | Gunicorn + WhiteNoise |
+| Panel de administración | Django Admin + Jazzmin 4 |
+| Almacenamiento de medios | <img src="https://cdn.simpleicons.org/cloudinary" width="16"> Cloudinary |
+| Frontend | <img src="https://cdn.simpleicons.org/tailwindcss" width="16"> Django Templates + Tailwind CSS |
+| Servidor | <img src="https://cdn.simpleicons.org/gunicorn" width="16"> Gunicorn + WhiteNoise |
+| Despliegue | <img src="https://cdn.simpleicons.org/render" width="16"> Render |
 
 ## Requisitos
 
-- Python 3.10+ (recomendado 3.12)
+- Python 3.10+ (recomendado 3.12 o superior; probado con 3.14)
 - Cuenta de Cloudinary (gratuita)
 - PostgreSQL (opcional, solo para producción)
 
@@ -153,35 +182,35 @@ El panel de administración de Django permite gestionar todo el contenido de la 
    - **Age limit**: Clasificación por edad
      - `All` - Todo público
      - `Kids` - Solo para perfiles de niños
-3. Guardar la película
+3. En la tabla **Videos** de la misma página, agregar los episodios (ver abajo)
+4. Guardar la película
 
 ### Agregar Videos a una Película
 
-1. Ir a **Core > Videos > Add Video**
-2. Completar:
-   - **Title**: Nombre del video/episodio
-   - **Movie**: Seleccionar la película a la que pertenece
-   - **File**: Subir el archivo de video (se almacena en Cloudinary)
-3. Guardar el video
+Los videos se agregan directamente desde la página de la película (tabla **Videos** al final del formulario), o desde **Core > Videos > Add Video**:
 
-**Nota para Series**: Para series (`seasonal`), agregar múltiples videos asociados a la misma película. Cada video será un episodio numerado automáticamente.
+- **Movie**: Película o serie a la que pertenece
+- **Order**: Posición del episodio (los menores van primero)
+- **Title**: Nombre del video/episodio
+- **File**: URL del video (por ejemplo, la URL de Cloudinary). Si no se indica el esquema, se asume `https://`
+
+**Nota para Series**: Para series (`seasonal`), agregar múltiples videos a la misma película y numerarlos con **Order**. Cada video pertenece a una sola película; al borrar la película se borran sus videos.
 
 ### Gestionar Usuarios
 
 En **Core > Custom users** puedes:
 
 - Ver todos los usuarios registrados
-- Verificar emails de usuarios
 - Asignar permisos de staff/admin
-- Ver perfiles asociados a cada usuario
+- Ver y editar los perfiles de cada usuario (tabla al final del formulario)
 
 ### Gestionar Perfiles
 
 En **Core > Profiles** puedes:
 
-- Ver todos los perfiles creados
+- Ver todos los perfiles creados y su usuario dueño
 - Modificar el tipo de perfil (Adulto/Niños)
-- Eliminar perfiles
+- Eliminar perfiles (cada perfil pertenece a un solo usuario; al borrar el usuario se borran sus perfiles)
 
 ### Ejemplo: Agregar una Serie con Episodios
 
@@ -192,17 +221,19 @@ En **Core > Profiles** puedes:
    - Age limit: All
 
 2. Crear Video (Episodio 1):
-   - Title: "Piloto"
    - Movie: Mi Serie
-   - File: episodio1.mp4
+   - Order: 1
+   - Title: "Piloto"
+   - File: https://res.cloudinary.com/<tu-cloud>/video/upload/episodio1.mp4
 
 3. Crear Video (Episodio 2):
-   - Title: "El Comienzo"
    - Movie: Mi Serie
-   - File: episodio2.mp4
+   - Order: 2
+   - Title: "El Comienzo"
+   - File: https://res.cloudinary.com/<tu-cloud>/video/upload/episodio2.mp4
 ```
 
-Los episodios aparecerán automáticamente en la página de detalle de la serie.
+Los episodios aparecerán en la página de detalle de la serie, en el orden indicado por **Order**.
 
 ### Configuración de Cloudinary
 
@@ -254,7 +285,7 @@ python manage.py test core.tests.ProfileModelTest
 ├── core/               # Aplicación principal
 │   ├── models.py       # Modelos: CustomUser, Profile, Movie, Video
 │   ├── views.py        # Vistas de la aplicación
-│   ├── tests.py        # Tests automatizados (23 tests)
+│   ├── tests.py        # Tests automatizados (35 tests)
 │   └── urls.py         # Rutas de la aplicación
 ├── templates/          # Plantillas HTML
 │   ├── base.html       # Template base
@@ -270,7 +301,8 @@ python manage.py test core.tests.ProfileModelTest
 1. Crear cuenta en [Render](https://render.com)
 2. Conectar repositorio de GitHub
 3. Configurar variables de entorno en el dashboard
-4. El archivo `build.sh` se ejecutará automáticamente
+4. Crear una base de datos PostgreSQL en Render y definir `DATABASE_URL` (Render la entrega con la conexión completa; tiene prioridad sobre `DB_*`)
+5. El archivo `build.sh` se ejecutará automáticamente
 
 ```bash
 ./build.sh

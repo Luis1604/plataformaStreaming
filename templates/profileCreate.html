@@ -11,7 +11,7 @@
 
         <div class="form-container fade-in" style="position: relative; z-index: 1; max-width: 450px;">
             <div class="form-box">
-                {% if request.user.profiles.all|length >= 5 %}
+                {% if profile_count >= max_profiles %}
                 <!-- Límite alcanzado -->
                 <div style="text-align: center;">
                     <div style="width: 64px; height: 64px; background: rgba(229, 9, 20, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
@@ -31,7 +31,7 @@
                     Crear perfil
                 </h1>
                 <p style="color: #737373; font-size: 14px; text-align: center; margin: 0 0 24px 0;">
-                    {{ request.user.profiles.all|length }} de 5 perfiles
+                    {{ profile_count }} de {{ max_profiles }} perfiles
                 </p>
 
                 <form method="POST">

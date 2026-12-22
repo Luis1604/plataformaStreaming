@@ -35,7 +35,7 @@
                 </div>
                 {% endfor %}
 
-                {% if request.user.profiles.all|length < 5 %}
+                {% if can_create %}
                 <a href="{% url 'core:profile_create' %}" style="text-decoration: none; color: #fff;">
                     <div style="text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                         <div style="width: 120px; height: 120px; border-radius: 8px; border: 2px dashed #404040; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='#fff'" onmouseout="this.style.borderColor='#404040'">

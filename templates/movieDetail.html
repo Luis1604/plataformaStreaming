@@ -32,7 +32,7 @@
                 <div class="episodes-block">
                     <h2 class="info-title">Episodios</h2>
                     <div class="episodes-list">
-                        {% for episode in movie.videos.all %}
+                        {% for episode in episodes %}
                         <a href="{% url 'core:play' movie_id=movie.uuid %}?epi={{ forloop.counter0 }}" class="episode-item">
                             <div class="episode-number">{{ forloop.counter }}</div>
                             <div class="episode-info">
